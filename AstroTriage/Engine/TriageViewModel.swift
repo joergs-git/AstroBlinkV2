@@ -1035,6 +1035,7 @@ class TriageViewModel: ObservableObject {
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [
+            .folder,
             .init(filenameExtension: "xisf")!,
             .init(filenameExtension: "fits")!,
             .init(filenameExtension: "fit")!,
@@ -1109,6 +1110,7 @@ class TriageViewModel: ObservableObject {
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true
         panel.allowedContentTypes = [
+            .folder,
             .init(filenameExtension: "xisf")!,
             .init(filenameExtension: "fits")!,
             .init(filenameExtension: "fit")!,
