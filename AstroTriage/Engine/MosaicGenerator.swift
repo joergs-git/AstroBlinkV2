@@ -335,35 +335,9 @@ class MosaicGenerator {
         let offsetFrac = (1.0 - cropFrac) / 2.0
         let cropRect = CGRect(x: offsetFrac, y: offsetFrac, width: cropFrac, height: cropFrac)
 
-        // Use the same blit-to-shared + crop + scale approach as TriageViewModel.textureToImage
-        let readableTex: MTLTexture
-        if texture.storageMode != .shared {
-            let device = texture.device
-            let desc = MTLTextureDescriptor.texture2DDescriptor(
-                pixelFormat: .bgra8Unorm, width: srcW, height: srcH, mipmapped: false)
-            desc.storageMode = .shared
-            desc.usage = [.shaderRead]
-            guard let staging = device.makeTexture(descriptor: desc),
-                  let queue = device.makeCommandQueue(),
-                  let cmdBuf = queue.makeCommandBuffer(),
-                  let blit = cmdBuf.makeBlitCommandEncoder() else { return nil }
-            blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0,
-                      sourceOrigin: MTLOrigin(), sourceSize: MTLSize(width: srcW, height: srcH, depth: 1),
-                      to: staging, destinationSlice: 0, destinationLevel: 0,
-                      destinationOrigin: MTLOrigin())
-            blit.endEncoding()
-            cmdBuf.commit()
-            cmdBuf.waitUntilCompleted()
-            readableTex = staging
-        } else {
-            readableTex = texture
-        }
-
-        // Read pixels from texture
-        var pixels = [UInt8](repeating: 0, count: srcW * srcH * 4)
-        readableTex.getBytes(&pixels, bytesPerRow: srcW * 4,
-                             from: MTLRegion(origin: MTLOrigin(), size: MTLSize(width: srcW, height: srcH, depth: 1)),
-                             mipmapLevel: 0)
+        // Read the pixels back through the shared helper (works on Apple silicon and Intel
+        // GPUs; a .shared staging texture + getBytes gave black tiles on Intel/AMD).
+        guard var pixels = TextureReadback.bytes(of: texture) else { return nil }
 
         let cs = CGColorSpaceCreateDeviceRGB()
         let bitmapInfo = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue

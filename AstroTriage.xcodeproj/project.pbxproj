@@ -118,6 +118,7 @@
 		6FDC9ADAAA808CE3B7EF9A6C /* WCSProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B09928B97D906427EC3B59F5 /* WCSProjection.swift */; };
 		6FFB9414152881DE7955A2CC /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = ADBD75B471EEBE3262306C84 /* Shaders.metal */; };
 		7025BB820EB0394F1BD3F5B8 /* TrailingAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8942CE397AE911C7346F9D1 /* TrailingAnalyzer.swift */; };
+		72F0811DF1279F1765DE7B2F /* TextureReadbackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C698C7153FCD2B1AACE9C7 /* TextureReadbackTests.swift */; };
 		747E0E722B7CB8F7635FD2E9 /* QualityEstimator+Helpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CF236D46347EA81A3D5F17B /* QualityEstimator+Helpers.swift */; };
 		775AA1DB4D4C4B4BC0DC73B0 /* QuickScanTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D857F8DCB9D6D8268C328CC /* QuickScanTests.swift */; };
 		777AC090953D11459D00BCC3 /* ScoringRegressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F05D0AADC47ABFB523CD5B5 /* ScoringRegressionTests.swift */; };
@@ -209,6 +210,7 @@
 		C68B19C9394B11C71200BB0A /* ThresholdLearner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BB5154736A5300B56852D5A /* ThresholdLearner.swift */; };
 		C68EC1D0FE54ABE5A60B0B5C /* MoonCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E25E535A2CFCECDD16EF936 /* MoonCalculator.swift */; };
 		C772EE6EDD6E46C4CCB6C3AE /* FrameHistoryDatabase+MCP.swift in Sources */ = {isa = PBXBuildFile; fileRef = F147389EE788A66FF3B997DF /* FrameHistoryDatabase+MCP.swift */; };
+		C861CF78426DEE22A7CD3606 /* TextureReadback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6720FC9AD0F16633D75A627F /* TextureReadback.swift */; };
 		C91410C1AFF6CA02D332F33E /* PlateSolveProgressWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B11A4BF065A6E075C28D829 /* PlateSolveProgressWindow.swift */; };
 		C9FEFA67E5164955DFFE68EB /* FilterClasses.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55B7776B2ADAAD5EE845F95F /* FilterClasses.swift */; };
 		CA1EA27ADB477F23799F40F6 /* TriageState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 340E4F50F68B830073674E41 /* TriageState.swift */; };
@@ -346,6 +348,7 @@
 		2727035D4657A3FCCCEE6076 /* DisplayAligner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayAligner.swift; sourceTree = "<group>"; };
 		2888071D5D7B050F791FC4C6 /* BortleGrid.bin */ = {isa = PBXFileReference; lastKnownFileType = archive.macbinary; path = BortleGrid.bin; sourceTree = "<group>"; };
 		29010C9CAAC1B072A96DE780 /* CuratedExport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CuratedExport.swift; sourceTree = "<group>"; };
+		29C698C7153FCD2B1AACE9C7 /* TextureReadbackTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextureReadbackTests.swift; sourceTree = "<group>"; };
 		2AC23856D906A14A0CCC6C03 /* AboutWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutWindow.swift; sourceTree = "<group>"; };
 		2C90F68D49B2362943B4E1EF /* CurationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurationService.swift; sourceTree = "<group>"; };
 		2D64FE258D73B46F58D3B5CE /* PlateSolveResultTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateSolveResultTests.swift; sourceTree = "<group>"; };
@@ -399,6 +402,7 @@
 		6146B3BBEE034599602FB7F8 /* TrailingConsensusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailingConsensusTests.swift; sourceTree = "<group>"; };
 		6368C40BA8EB67F9E6C3BF3C /* AstroBlinkMCPProxy */ = {isa = PBXFileReference; includeInIndex = 0; path = AstroBlinkMCPProxy; sourceTree = BUILT_PRODUCTS_DIR; };
 		63758A52DD4E278344DF9422 /* GoldenSetCoverageWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoldenSetCoverageWindow.swift; sourceTree = "<group>"; };
+		6720FC9AD0F16633D75A627F /* TextureReadback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextureReadback.swift; sourceTree = "<group>"; };
 		67A27ADBF9B6A4140814C5BC /* EfficiencyChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EfficiencyChart.swift; sourceTree = "<group>"; };
 		67E77DE3B5BDA6954D2348DE /* DisplayAlignerWCSTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayAlignerWCSTests.swift; sourceTree = "<group>"; };
 		6954B15FF694B136EB210FB0 /* PlateSolveCacheTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateSolveCacheTests.swift; sourceTree = "<group>"; };
@@ -642,6 +646,7 @@
 				A05ABE70A121689E1D00FB32 /* SessionScannerTests.swift */,
 				C73F68266BEC1BE0872283EB /* StarAnalyzerTests.swift */,
 				0FD25CD193E7118FAD97655E /* TargetIdentifierTests.swift */,
+				29C698C7153FCD2B1AACE9C7 /* TextureReadbackTests.swift */,
 				32608B6B9596DA5E7F7C9F1D /* ThresholdLearnerTests.swift */,
 				6146B3BBEE034599602FB7F8 /* TrailingConsensusTests.swift */,
 				91186367C52EF8CB6D8FF048 /* WCSProjectionTests.swift */,
@@ -657,6 +662,7 @@
 				ADBD75B471EEBE3262306C84 /* Shaders.metal */,
 				40D54AA4B026ABD4997C7758 /* STFCalculator.swift */,
 				ABAF1B6D447B16F3447CF29C /* TexturePool.swift */,
+				6720FC9AD0F16633D75A627F /* TextureReadback.swift */,
 			);
 			path = Metal;
 			sourceTree = "<group>";
@@ -1250,6 +1256,7 @@
 				E54F7D793DBBAA3ADA082451 /* SessionScannerTests.swift in Sources */,
 				9D950EBF4E4EBC1A00430834 /* StarAnalyzerTests.swift in Sources */,
 				A8A385B3FC81D9AE2F46D542 /* TargetIdentifierTests.swift in Sources */,
+				72F0811DF1279F1765DE7B2F /* TextureReadbackTests.swift in Sources */,
 				46DC95B31DFC767922E2AA34 /* ThresholdLearnerTests.swift in Sources */,
 				79AED7AE09605E14691E6B91 /* TrailingConsensusTests.swift in Sources */,
 				FC8B8990F0EFF2D34D266FF3 /* WCSProjectionTests.swift in Sources */,
@@ -1411,6 +1418,7 @@
 				9BA5B007FB47D50C2753A6EF /* TargetIdentifier.swift in Sources */,
 				FEA550159CAE0FCB7FEB0925 /* TargetProgressChart.swift in Sources */,
 				7A69119E8C46AEEEC3903EDA /* TexturePool.swift in Sources */,
+				C861CF78426DEE22A7CD3606 /* TextureReadback.swift in Sources */,
 				C68B19C9394B11C71200BB0A /* ThresholdLearner.swift in Sources */,
 				7025BB820EB0394F1BD3F5B8 /* TrailingAnalyzer.swift in Sources */,
 				CA1EA27ADB477F23799F40F6 /* TriageState.swift in Sources */,
@@ -1515,7 +1523,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookExtension/QuickLookExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 127;
+				CURRENT_PROJECT_VERSION = 128;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1527,7 +1535,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.13.0;
+				MARKETING_VERSION = 6.13.1;
 				OTHER_LDFLAGS = (
 					"-lz",
 				);
@@ -1546,7 +1554,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookPreview/QuickLookPreview.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 127;
+				CURRENT_PROJECT_VERSION = 128;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1558,7 +1566,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.13.0;
+				MARKETING_VERSION = 6.13.1;
 				OTHER_LDFLAGS = (
 					"-lz",
 				);
@@ -1577,7 +1585,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookExtension/QuickLookExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 127;
+				CURRENT_PROJECT_VERSION = 128;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1589,7 +1597,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.13.0;
+				MARKETING_VERSION = 6.13.1;
 				OTHER_LDFLAGS = (
 					"-lz",
 				);
@@ -1626,7 +1634,7 @@
 				CODE_SIGN_ENTITLEMENTS = AstroTriage/AstroTriage.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 127;
+				CURRENT_PROJECT_VERSION = 128;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1636,7 +1644,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 6.13.0;
+				MARKETING_VERSION = 6.13.1;
 				METAL_COMPILER_FLAGS = "";
 				OTHER_LDFLAGS = (
 					"-lz",
@@ -1759,7 +1767,7 @@
 				CODE_SIGN_ENTITLEMENTS = AstroTriage/AstroTriage.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 127;
+				CURRENT_PROJECT_VERSION = 128;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1769,7 +1777,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 6.13.0;
+				MARKETING_VERSION = 6.13.1;
 				METAL_COMPILER_FLAGS = "";
 				OTHER_LDFLAGS = (
 					"-lz",
@@ -1903,7 +1911,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookPreview/QuickLookPreview.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 127;
+				CURRENT_PROJECT_VERSION = 128;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1915,7 +1923,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.13.0;
+				MARKETING_VERSION = 6.13.1;
 				OTHER_LDFLAGS = (
 					"-lz",
 				);

@@ -330,10 +330,11 @@ struct ImagePreviewView: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         let w = tex.width, h = tex.height
-        var pixels = [UInt8](repeating: 0, count: w * h * 4)
-        tex.getBytes(&pixels, bytesPerRow: w * 4,
-                     from: MTLRegion(origin: MTLOrigin(), size: MTLSize(width: w, height: h, depth: 1)),
-                     mipmapLevel: 0)
+        // Shared read-back helper: works on Apple silicon and Intel GPUs (see TextureReadback).
+        guard var pixels = TextureReadback.bytes(of: tex) else {
+            savedMessage = "Error: could not read the image from the GPU"
+            return
+        }
         // displayTexture is always RGBA (from renderFloatToTexture) — no swap needed
         let colorSpace = CGColorSpaceCreateDeviceRGB()
         guard let context = CGContext(data: &pixels, width: w, height: h,

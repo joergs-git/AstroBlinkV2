@@ -4,6 +4,26 @@ All notable changes to AstroBlink & AIsaac will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [6.13.1] — 2026-11-30
+
+### Fixed
+
+- **Blink movie export was pure black on Intel Macs.** On a Mac with an Intel processor the
+  exported GIF or MOV had the right number of frames, but every frame was black — while the blink
+  on screen looked fine, with debayer on or off and at any export scale. The export fetched each
+  frame back from the graphics card through a kind of texture that exists only on Apple silicon;
+  on Intel and AMD graphics that read returns zeros. Every such read now goes through one path
+  that Apple documents for both kinds of Mac (a copy into a shared buffer, the technique the
+  overlay mini-map already used). The same read sat in six more places and is replaced there
+  too: the VLM-Check mosaic, the picture of the current frame that AIsaac receives, "Save as
+  PNG" in the stack result, in the preview window and in Color Combine, and "Freeze" in the
+  stack result. A frame that cannot be read is now skipped or reported instead of being written
+  as a black image. Nothing changes on Apple silicon, apart from the frame read itself being
+  about four times faster (86 frames at 1920×1080: 87 ms instead of 344 ms on an M3 Ultra).
+  AstroBlink is developed and tested on Apple silicon: the correction follows Apple's documented
+  rules for Intel and AMD graphics, but could not be run on an Intel Mac before this release.
+  Thanks to the user with the Intel iMac who reported it and verified the pixel values.
+
 ## [6.13.0] — 2026-11-16
 
 ### Added
