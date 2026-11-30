@@ -14,6 +14,15 @@ Nice side effect: Finally you have a native XISF and FITS Quicklook for macOS. (
 
 ---
 
+## What's New in v6.13.1 (Build 128)
+
+**Blink movie export no longer comes out black on Intel Macs.** On a Mac with an Intel processor
+the exported GIF or MOV had the right number of frames, but every one was black, while the blink
+on screen was fine. The export read its frames back from the graphics card in a way that only
+works on Apple silicon. That read is replaced — also for the VLM-Check mosaic, the frame picture
+AIsaac receives, and "Save as PNG" / "Freeze" in the stack, preview and Color Combine windows.
+Nothing changes on Apple silicon.
+
 ## What's New in v6.13.0 (Build 127)
 
 **Quick Scan and an AstroBin CSV block.** File → Quick Scan Folder… (⌥⌘O) reads only the headers

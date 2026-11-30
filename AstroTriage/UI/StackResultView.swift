@@ -318,16 +318,16 @@ struct StackResultViewV2: View {
         guard let currentTex = displayTexture ?? engine.resultTexture else { return }
         guard let currentFloat = engine.resultFloatData else { return }
 
-        frozenStack.append((texture: currentTex, floatData: currentFloat))
-
         let w = engine.resultWidth
         let h = engine.resultHeight
         let ch = engine.resultChannelCount
 
-        var pixels = [UInt8](repeating: 0, count: w * h * 4)
-        currentTex.getBytes(&pixels, bytesPerRow: w * 4,
-                     from: MTLRegion(origin: MTLOrigin(), size: MTLSize(width: w, height: h, depth: 1)),
-                     mipmapLevel: 0)
+        // Read the rendered texture back BEFORE pushing the undo state, so a failed read
+        // leaves nothing half-frozen. TextureReadback works on Apple silicon and Intel GPUs
+        // (plain getBytes on this GPU-written texture returned zeros on Intel/AMD).
+        guard let pixels = TextureReadback.bytes(of: currentTex), pixels.count == w * h * 4 else { return }
+
+        frozenStack.append((texture: currentTex, floatData: currentFloat))
 
         let isRGBA = currentTex.pixelFormat != .bgra8Unorm
         var newFloatData = [Float](repeating: 0, count: w * h * ch)
@@ -484,10 +484,11 @@ struct StackResultViewV2: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         let w = tex.width, h = tex.height
-        var pixels = [UInt8](repeating: 0, count: w * h * 4)
-        tex.getBytes(&pixels, bytesPerRow: w * 4,
-                     from: MTLRegion(origin: MTLOrigin(), size: MTLSize(width: w, height: h, depth: 1)),
-                     mipmapLevel: 0)
+        // Shared read-back helper: works on Apple silicon and Intel GPUs (see TextureReadback).
+        guard var pixels = TextureReadback.bytes(of: tex) else {
+            savedMessage = "Error: could not read the image from the GPU"
+            return
+        }
         if tex.pixelFormat == .bgra8Unorm {
             for i in stride(from: 0, to: pixels.count, by: 4) {
                 let b = pixels[i]; pixels[i] = pixels[i + 2]; pixels[i + 2] = b

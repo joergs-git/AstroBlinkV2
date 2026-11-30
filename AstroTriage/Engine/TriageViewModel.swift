@@ -2749,41 +2749,16 @@ class TriageViewModel: ObservableObject {
     // MARK: - Texture → CGImage helper
 
     /// Convert BGRA8 MTLTexture to CGImage, optionally cropped and scaled.
-    /// GPU-compressed textures are blitted to a readable staging texture first.
+    /// The pixels are read back through `TextureReadback` (blit into a shared MTLBuffer),
+    /// which works on Apple silicon and on Intel Macs alike. The former .shared staging
+    /// texture + getBytes returned zeros on Intel/AMD GPUs → every exported frame was black.
     /// - Parameters:
     ///   - cropRect: Normalized crop rect (0-1 range) within the texture. nil = full image.
     private nonisolated static func textureToImage(_ texture: MTLTexture, width: Int, height: Int,
                                                     cropRect: CGRect? = nil) -> CGImage? {
         let srcW = texture.width, srcH = texture.height
 
-        // If texture uses private/managed storage, blit to a shared staging texture
-        let readableTex: MTLTexture
-        if texture.storageMode != .shared {
-            let device = texture.device
-            let desc = MTLTextureDescriptor.texture2DDescriptor(
-                pixelFormat: .bgra8Unorm, width: srcW, height: srcH, mipmapped: false)
-            desc.storageMode = .shared
-            desc.usage = [.shaderRead]
-            guard let staging = device.makeTexture(descriptor: desc),
-                  let queue = device.makeCommandQueue(),
-                  let cmdBuf = queue.makeCommandBuffer(),
-                  let blit = cmdBuf.makeBlitCommandEncoder() else { return nil }
-            blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0,
-                      sourceOrigin: MTLOrigin(), sourceSize: MTLSize(width: srcW, height: srcH, depth: 1),
-                      to: staging, destinationSlice: 0, destinationLevel: 0,
-                      destinationOrigin: MTLOrigin())
-            blit.endEncoding()
-            cmdBuf.commit()
-            cmdBuf.waitUntilCompleted()
-            readableTex = staging
-        } else {
-            readableTex = texture
-        }
-
-        var pixels = [UInt8](repeating: 0, count: srcW * srcH * 4)
-        readableTex.getBytes(&pixels, bytesPerRow: srcW * 4,
-                             from: MTLRegion(origin: MTLOrigin(), size: MTLSize(width: srcW, height: srcH, depth: 1)),
-                             mipmapLevel: 0)
+        guard var pixels = TextureReadback.bytes(of: texture) else { return nil }
         let cs = CGColorSpaceCreateDeviceRGB()
         let bi = CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue
         guard let srcCtx = CGContext(data: &pixels, width: srcW, height: srcH,
@@ -2859,7 +2834,8 @@ class TriageViewModel: ObservableObject {
 
     /// Write animated GIF with optional size constraint. If the result exceeds maxSizeMB,
     /// frames are dropped (every 2nd, then 3rd...) until it fits.
-    private nonisolated static func writeBlinkGIF(
+    /// Internal (not private) so Tests/TextureReadbackTests can run the real writer end to end.
+    nonisolated static func writeBlinkGIF(
         textures: [MTLTexture], loops: Int, outputURL: URL,
         width: Int, height: Int, fps: Double, maxSizeMB: Double,
         cropRect: CGRect? = nil,
@@ -2923,7 +2899,8 @@ class TriageViewModel: ObservableObject {
 
     // MARK: - HEVC MOV writer
 
-    private nonisolated static func writeBlinkMOV(
+    /// Internal (not private) so Tests/TextureReadbackTests can run the real writer end to end.
+    nonisolated static func writeBlinkMOV(
         textures: [MTLTexture], loops: Int, outputURL: URL,
         width: Int, height: Int, fps: Double, cropRect: CGRect? = nil,
         onProgress: @Sendable (Double) -> Void
@@ -2991,8 +2968,22 @@ class TriageViewModel: ObservableObject {
             }
         }
 
+        // No frame could be read back: fail like the GIF writer does, instead of leaving an
+        // empty movie behind that the status line reports as saved.
+        guard frameIndex > 0 else {
+            writerInput.markAsFinished()
+            writer.cancelWriting()
+            try? FileManager.default.removeItem(at: outputURL)
+            throw NSError(domain: "BlinkExport", code: 3,
+                          userInfo: [NSLocalizedDescriptionKey: "Failed to convert textures"])
+        }
+
         writerInput.markAsFinished()
         await writer.finishWriting()
+        guard writer.status == .completed else {
+            throw NSError(domain: "BlinkExport", code: 1,
+                          userInfo: [NSLocalizedDescriptionKey: writer.error?.localizedDescription ?? "Write failed"])
+        }
     }
 
     // MARK: - Search Filter

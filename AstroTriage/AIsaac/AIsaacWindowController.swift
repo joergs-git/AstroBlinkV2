@@ -292,38 +292,13 @@ class AIsaacWindowController: NSWindowController {
             return
         }
 
-        // For .private textures (GPU-only), blit to .shared first so CPU can read
-        let readableTexture: MTLTexture
-        if texture.storageMode == .private {
-            let device = texture.device
-            let desc = MTLTextureDescriptor.texture2DDescriptor(
-                pixelFormat: texture.pixelFormat, width: w, height: h, mipmapped: false)
-            desc.storageMode = .shared
-            desc.usage = .shaderRead
-            guard let sharedTex = device.makeTexture(descriptor: desc),
-                  let queue = device.makeCommandQueue(),
-                  let cmdBuf = queue.makeCommandBuffer(),
-                  let blit = cmdBuf.makeBlitCommandEncoder() else {
-                model.currentThumbnailBase64 = nil
-                return
-            }
-            blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0,
-                      sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
-                      sourceSize: MTLSize(width: w, height: h, depth: 1),
-                      to: sharedTex, destinationSlice: 0, destinationLevel: 0,
-                      destinationOrigin: MTLOrigin(x: 0, y: 0, z: 0))
-            blit.endEncoding()
-            cmdBuf.commit()
-            cmdBuf.waitUntilCompleted()
-            readableTexture = sharedTex
-        } else {
-            readableTexture = texture
-        }
-
+        // Read the preview back through the shared helper (works on Apple silicon and Intel
+        // GPUs; a .shared staging texture + getBytes gave a black thumbnail on Intel/AMD).
         let bytesPerRow = w * 4
-        var pixels = [UInt8](repeating: 0, count: h * bytesPerRow)
-        readableTexture.getBytes(&pixels, bytesPerRow: bytesPerRow,
-                                 from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+        guard var pixels = TextureReadback.bytes(of: texture) else {
+            model.currentThumbnailBase64 = nil
+            return
+        }
 
         // BGRA → RGBA swap
         for i in stride(from: 0, to: pixels.count, by: 4) {

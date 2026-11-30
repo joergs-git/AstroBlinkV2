@@ -560,9 +560,11 @@ struct ColorCombineResultView: View {
         guard panel.runModal() == .OK, let url = panel.url else { return }
 
         let bytesPerRow = w * 4
-        var pixels = [UInt8](repeating: 0, count: h * bytesPerRow)
-        let region = MTLRegion(origin: MTLOrigin(), size: MTLSize(width: w, height: h, depth: 1))
-        tex.getBytes(&pixels, bytesPerRow: bytesPerRow, from: region, mipmapLevel: 0)
+        // Shared read-back helper: works on Apple silicon and Intel GPUs (see TextureReadback).
+        guard var pixels = TextureReadback.bytes(of: tex) else {
+            savedMessage = "Error: could not read the image from the GPU"
+            return
+        }
 
         // Swap R/B if BGRA texture
         if tex.pixelFormat == .bgra8Unorm {
