@@ -185,9 +185,7 @@ class QuickStackEngineV2: ObservableObject {
         encoder.setBytes(&sw, length: 4, index: 2)
         encoder.setBytes(&sh, length: 4, index: 3)
         encoder.setBytes(&cc, length: 4, index: 4)
-        let tg = MTLSize(width: 32, height: 32, depth: 1)
-        let grid = MTLSize(width: (dstW + 31) / 32, height: (dstH + 31) / 32, depth: 1)
-        encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+        encoder.dispatchGrid(width: dstW, height: dstH, pipeline: pipeline)
         encoder.endEncoding()
         cmdBuf.commit()
         cmdBuf.waitUntilCompleted()
@@ -218,9 +216,7 @@ class QuickStackEngineV2: ObservableObject {
         encoder.setBytes(&w, length: 4, index: 2)
         encoder.setBytes(&h, length: 4, index: 3)
         encoder.setBytes(&pat, length: 4, index: 4)
-        let tg = MTLSize(width: 32, height: 32, depth: 1)
-        let grid = MTLSize(width: (image.width + 31) / 32, height: (image.height + 31) / 32, depth: 1)
-        encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+        encoder.dispatchGrid(width: image.width, height: image.height, pipeline: pipeline)
         encoder.endEncoding()
         cmdBuf.commit()
         cmdBuf.waitUntilCompleted()
@@ -246,9 +242,7 @@ class QuickStackEngineV2: ObservableObject {
         encoder.setBuffer(outBuffer, offset: 0, index: 1)
         encoder.setBytes(&params, length: MemoryLayout.size(ofValue: params), index: 2)
 
-        let tg = MTLSize(width: 32, height: 32, depth: 1)
-        let grid = MTLSize(width: (image.width + 31) / 32, height: (image.height + 31) / 32, depth: 1)
-        encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+        encoder.dispatchGrid(width: image.width, height: image.height, pipeline: pipeline)
         encoder.endEncoding()
         cmdBuf.commit()
         cmdBuf.waitUntilCompleted()
@@ -470,9 +464,7 @@ class QuickStackEngineV2: ObservableObject {
                 encoder.setBuffer(minBuffer, offset: 0, index: 7)
                 encoder.setBuffer(maxBuffer, offset: 0, index: 8)
 
-                let tg = MTLSize(width: 32, height: 32, depth: 1)
-                let grid = MTLSize(width: (refWidth + 31) / 32, height: (refHeight + 31) / 32, depth: 1)
-                encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+                encoder.dispatchGrid(width: refWidth, height: refHeight, pipeline: activePipeline)
                 encoder.endEncoding()
                 // Attach the completion handler BEFORE commit. Otherwise a fast GPU dispatch
                 // can finish before addCompletedHandler runs, and Metal aborts the process

@@ -127,13 +127,7 @@ final class PreviewGenerator: @unchecked Sendable {
         encoder.setBytes(&h, length: 4, index: 3)
         encoder.setBytes(&pat, length: 4, index: 4)
 
-        let threadGroupSize = MTLSize(width: 32, height: 32, depth: 1)
-        let threadGroups = MTLSize(
-            width: (image.width + 31) / 32,
-            height: (image.height + 31) / 32,
-            depth: 1
-        )
-        encoder.dispatchThreadgroups(threadGroups, threadsPerThreadgroup: threadGroupSize)
+        encoder.dispatchGrid(width: image.width, height: image.height, pipeline: pipeline)
         encoder.endEncoding()
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
@@ -235,13 +229,7 @@ final class PreviewGenerator: @unchecked Sendable {
             encoder.setBytes(&sh, length: 4, index: 3)
             encoder.setBytes(&cc, length: 4, index: 4)
 
-            let tg = MTLSize(width: 32, height: 32, depth: 1)
-            let grid = MTLSize(
-                width: (binnedW + 31) / 32,
-                height: (binnedH + 31) / 32,
-                depth: 1
-            )
-            encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+            encoder.dispatchGrid(width: binnedW, height: binnedH, pipeline: bin2xPipeline)
             encoder.endEncoding()
         }
 
@@ -260,13 +248,7 @@ final class PreviewGenerator: @unchecked Sendable {
             encoder.setBuffer(stfBuffer, offset: 0, index: 4)
             encoder.setTexture(outTexture, index: 0)
 
-            let tg = MTLSize(width: 32, height: 32, depth: 1)
-            let grid = MTLSize(
-                width: (binnedW + 31) / 32,
-                height: (binnedH + 31) / 32,
-                depth: 1
-            )
-            encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+            encoder.dispatchGrid(width: binnedW, height: binnedH, pipeline: computePipeline)
             encoder.endEncoding()
         }
 
@@ -302,13 +284,7 @@ final class PreviewGenerator: @unchecked Sendable {
             var ppData = (pp.sharpening, pp.contrast, pp.darkLevel)
             encoder.setBytes(&ppData, length: MemoryLayout<(Float, Float, Float)>.size, index: 0)
 
-            let tg = MTLSize(width: 32, height: 32, depth: 1)
-            let grid = MTLSize(
-                width: (binnedW + 31) / 32,
-                height: (binnedH + 31) / 32,
-                depth: 1
-            )
-            encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+            encoder.dispatchGrid(width: binnedW, height: binnedH, pipeline: ppPipeline)
             encoder.endEncoding()
 
             finalTexture = ppOutTexture
@@ -436,13 +412,7 @@ final class PreviewGenerator: @unchecked Sendable {
             encoder.setBytes(&sh, length: 4, index: 3)
             encoder.setBytes(&cc, length: 4, index: 4)
 
-            let tg = MTLSize(width: 32, height: 32, depth: 1)
-            let grid = MTLSize(
-                width: (binnedW + 31) / 32,
-                height: (binnedH + 31) / 32,
-                depth: 1
-            )
-            encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+            encoder.dispatchGrid(width: binnedW, height: binnedH, pipeline: bin2xPipeline)
             encoder.endEncoding()
         }
 
@@ -461,13 +431,7 @@ final class PreviewGenerator: @unchecked Sendable {
             encoder.setBuffer(stfBuffer, offset: 0, index: 4)
             encoder.setTexture(outTexture, index: 0)
 
-            let tg = MTLSize(width: 32, height: 32, depth: 1)
-            let grid = MTLSize(
-                width: (binnedW + 31) / 32,
-                height: (binnedH + 31) / 32,
-                depth: 1
-            )
-            encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+            encoder.dispatchGrid(width: binnedW, height: binnedH, pipeline: computePipeline)
             encoder.endEncoding()
         }
 
@@ -503,13 +467,7 @@ final class PreviewGenerator: @unchecked Sendable {
             var ppData = (pp.sharpening, pp.contrast, pp.darkLevel)
             encoder.setBytes(&ppData, length: MemoryLayout<(Float, Float, Float)>.size, index: 0)
 
-            let tg = MTLSize(width: 32, height: 32, depth: 1)
-            let grid = MTLSize(
-                width: (binnedW + 31) / 32,
-                height: (binnedH + 31) / 32,
-                depth: 1
-            )
-            encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+            encoder.dispatchGrid(width: binnedW, height: binnedH, pipeline: ppPipeline)
             encoder.endEncoding()
 
             finalTexture = ppOutTexture
@@ -657,13 +615,7 @@ final class PreviewGenerator: @unchecked Sendable {
         encoder.setBytes(&fw, length: 4, index: 11)
         encoder.setBytes(&fh, length: 4, index: 12)
 
-        let threadGroupSize = MTLSize(width: 32, height: 32, depth: 1)
-        let threadGroups = MTLSize(
-            width: (binnedWidth + 31) / 32,
-            height: (binnedHeight + 31) / 32,
-            depth: 1
-        )
-        encoder.dispatchThreadgroups(threadGroups, threadsPerThreadgroup: threadGroupSize)
+        encoder.dispatchGrid(width: binnedWidth, height: binnedHeight, pipeline: pipeline)
         encoder.endEncoding()
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
@@ -755,9 +707,7 @@ final class PreviewGenerator: @unchecked Sendable {
         encoder.setBytes(&sh, length: 4, index: 3)
         encoder.setBytes(&cc, length: 4, index: 4)
 
-        let tg = MTLSize(width: 32, height: 32, depth: 1)
-        let grid = MTLSize(width: (binnedW + 31) / 32, height: (binnedH + 31) / 32, depth: 1)
-        encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+        encoder.dispatchGrid(width: binnedW, height: binnedH, pipeline: bin2xPipeline)
         encoder.endEncoding()
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
@@ -872,9 +822,7 @@ final class PreviewGenerator: @unchecked Sendable {
         encoder.setBytes(&sc, length: 4, index: 7)
 
         // One thread per star
-        let tg = MTLSize(width: min(64, count), height: 1, depth: 1)
-        let grid = MTLSize(width: (count + 63) / 64, height: 1, depth: 1)
-        encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+        encoder.dispatchLinear(count: count, pipeline: pipeline)
         encoder.endEncoding()
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
@@ -983,9 +931,7 @@ final class PreviewGenerator: @unchecked Sendable {
         encoder.setBytes(&cc, length: 4, index: 6)
         encoder.setBytes(&sc, length: 4, index: 7)
 
-        let tg = MTLSize(width: min(64, count), height: 1, depth: 1)
-        let grid = MTLSize(width: (count + 63) / 64, height: 1, depth: 1)
-        encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+        encoder.dispatchLinear(count: count, pipeline: pipeline)
         encoder.endEncoding()
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()

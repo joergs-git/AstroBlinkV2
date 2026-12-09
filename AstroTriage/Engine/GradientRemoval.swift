@@ -76,9 +76,7 @@ enum GradientRemoval {
         encoder.setBuffer(paramsBuf, offset: 0, index: 2)
         encoder.setBuffer(gridBuf, offset: 0, index: 3)
 
-        let tg = MTLSize(width: 32, height: 32, depth: 1)
-        let g = MTLSize(width: (width + 31) / 32, height: (height + 31) / 32, depth: 1)
-        encoder.dispatchThreadgroups(g, threadsPerThreadgroup: tg)
+        encoder.dispatchGrid(width: width, height: height, pipeline: pipeline)
         encoder.endEncoding()
         cmdBuf.commit()
         cmdBuf.waitUntilCompleted()

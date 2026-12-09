@@ -36,9 +36,6 @@ enum StructureEnhancement {
         let blurLargeBuf = device.makeBuffer(length: totalSize * 4, options: .storageModeShared)!
         let outputBuf = device.makeBuffer(length: totalSize * 4, options: .storageModeShared)!
 
-        let tg = MTLSize(width: 32, height: 32, depth: 1)
-        let g = MTLSize(width: (width + 31) / 32, height: (height + 31) / 32, depth: 1)
-
         // Helper: run one blur pass (direction: 0=horizontal, 1=vertical)
         func blurPass(input: MTLBuffer, output: MTLBuffer, radius: Int, direction: Int, cmdBuf: MTLCommandBuffer) {
             var params = (Int32(width), Int32(height), Int32(channelCount), Int32(radius), Int32(direction))
@@ -48,7 +45,7 @@ enum StructureEnhancement {
             encoder.setBuffer(input, offset: 0, index: 0)
             encoder.setBuffer(output, offset: 0, index: 1)
             encoder.setBuffer(paramsBuf, offset: 0, index: 2)
-            encoder.dispatchThreadgroups(g, threadsPerThreadgroup: tg)
+            encoder.dispatchGrid(width: width, height: height, pipeline: blurPipeline)
             encoder.endEncoding()
         }
 
@@ -81,7 +78,7 @@ enum StructureEnhancement {
         encoder.setBuffer(blurSmallBuf, offset: 0, index: 2)
         encoder.setBuffer(outputBuf, offset: 0, index: 3)
         encoder.setBuffer(blendParamsBuf, offset: 0, index: 4)
-        encoder.dispatchThreadgroups(g, threadsPerThreadgroup: tg)
+        encoder.dispatchGrid(width: width, height: height, pipeline: blendPipeline)
         encoder.endEncoding()
         cmd3.commit()
         cmd3.waitUntilCompleted()
