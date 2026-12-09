@@ -279,7 +279,7 @@ struct HelpContentView: View {
                 featureRow("K — Skip marked", "Arrow keys skip over marked images during blinking")
                 featureRow("H — Cycle view", "All files → hide marked → show only marked → all")
                 featureRow("Session Overview", "Floating window with per-filter statistics + forum copy")
-                featureRow("AstroBin CSV", "Session Overview, below the fact sheet: acquisitions per night / filter / sub length to paste into AstroBin's CSV import")
+                featureRow("AstroBin CSV", "Session Overview, below the fact sheet: acquisitions per night / filter / sub length to paste into AstroBin's CSV import. L, R, G, B, Ha, OIII and SII are preset with Baader 2\" filter IDs — enter your own under Filter IDs")
                 featureRow("Quick Scan", "File → Quick Scan Folder…: frame counts, filters and hours of one or several sessions in seconds — nothing is downloaded or rated; Load Fully opens the session normally")
 
                 Text("Files are never permanently deleted. All move operations support full undo.")
