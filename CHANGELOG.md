@@ -4,6 +4,27 @@ All notable changes to AstroBlink & AIsaac will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [6.13.2] — 2026-12-09
+
+### Changed
+
+- **AstroBin CSV: the filter column is filled out of the box.** Until now the `filter` cell of
+  every line stayed empty until you had entered AstroBin's numeric filter ID for each filter
+  name under **Filter IDs** — easy to miss, and the pasted acquisitions then arrived without
+  filters. The seven classic channels now start with built-in IDs: L, R, G, B, Ha, OIII and SII
+  are preset with Baader's 2" filters (UV/IR Cut / Luminance 2411, Red 5110, Green 5006,
+  Blue 4988 — the CMOS-optimized R/G/B —, H-alpha 6.5nm 5017, O-III 6.5nm 5069, S-II 6.5nm
+  5118; IDs checked against AstroBin's equipment database). The channel is recognised under the
+  usual spellings ("H", "Ha", "H-alpha", "Lum", "O", "OIII", …); a name that states its own
+  bandwidth ("Ha_3nm") or says "Clear" gets no preset, because it names another filter. **If you
+  use other filters, open Filter IDs once:** each field shows the ID the CSV will carry, and
+  below a preset the name of the filter it stands for. Type your own filter's number over it (the
+  number at the end of the filter's page URL in AstroBin's equipment database; every size of a
+  filter has its own), or empty the field to write no filter for that name. Your own entries are
+  remembered and always win; **Restore Defaults** brings the presets back. IDs you entered in
+  6.13.0 or 6.13.1 are kept. Dual-band and other filters (L-eXtreme, …) have no preset and still
+  show as "missing" until you enter an ID.
+
 ## [6.13.1] — 2026-11-30
 
 ### Fixed

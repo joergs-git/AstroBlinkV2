@@ -34,6 +34,9 @@ class ReleaseNotesWindowController {
 // MARK: - Release notes data (shared between view and copy)
 
 private let allReleases: [(version: String, date: String, items: [(ReleaseNotesView.ChangeType, String, String)])] = [
+    ("6.13.2", "December 9, 2026", [
+        (.changed, "AstroBin CSV: Filters Filled In Out of the Box", "The filter column of the AstroBin CSV block stayed empty until you had entered AstroBin's numeric filter ID for every filter name under \"Filter IDs\". L, R, G, B, Ha, OIII and SII are now preset with Baader's 2\" filters (CMOS-optimized R/G/B, UV/IR Cut / Luminance, 6.5 nm H-alpha, O-III and S-II), recognised under the usual spellings (H, Ha, Lum, O, OIII, …). If you use other filters, open Filter IDs once: each field shows the ID the CSV will carry and, below a preset, the filter it stands for. Type your own filter's number over it — the number at the end of the filter's page URL in AstroBin's equipment database, every size has its own — or empty the field to write no filter. Your own entries are remembered and always win; Restore Defaults brings the presets back. Dual-band and other filters have no preset."),
+    ]),
     ("6.13.1", "November 30, 2026", [
         (.fixed, "Blink Movie Export Was Black on Intel Macs", "On a Mac with an Intel processor the exported GIF or MOV had the right number of frames, but every frame was black — while the blink on screen looked fine. The export read each frame back from the graphics card in a way that only works on Apple silicon; on Intel and AMD graphics that read returns zeros. It now uses one path that works on both kinds of Mac. The same read is replaced in the VLM-Check mosaic, in the picture of the current frame that AIsaac receives, and in \"Save as PNG\" and \"Freeze\" of the stack, preview and Color Combine windows. A frame that cannot be read is skipped or reported instead of being written as a black image. Nothing changes on Apple silicon."),
     ]),

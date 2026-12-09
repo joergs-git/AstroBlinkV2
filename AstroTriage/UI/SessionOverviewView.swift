@@ -1164,7 +1164,9 @@ extension NSAttributedString {
 
 /// Copy-and-paste block under the fact sheet: the session's light frames as AstroBin
 /// acquisition CSV. AstroBin wants the filter as the numeric ID from its equipment
-/// database, so the IDs are entered once per filter name (funnel button) and remembered.
+/// database. L, R, G, B, Ha, OIII and SII start with built-in default IDs (6.13.2,
+/// `AstroBinCSV.defaultFilters`); the funnel button shows which equipment item each ID
+/// stands for and takes the user's own IDs, entered once per filter name and remembered.
 /// A session with several objects gets a picker — an AstroBin image is one object.
 struct AstroBinCSVBlock: View {
     let groups: [AstroBinCSV.Group]
@@ -1184,7 +1186,10 @@ struct AstroBinCSVBlock: View {
     /// The object the block shows: the picked one while it still exists, else the first.
     private var object: String? { objects.contains(selectedObject) ? selectedObject : objects.first }
     private var filterNames: [String] { AstroBinCSV.filterNames(in: groups, object: object) }
-    private var missingIDs: Int { filterNames.filter { filterIDs[AstroBinCSV.filterKey($0)] == nil }.count }
+    /// Filters whose `filter` cell stays empty: no own ID and no built-in default (or the default switched off).
+    private var missingIDs: Int {
+        filterNames.filter { AstroBinCSV.resolvedFilterID(for: $0, userIDs: filterIDs) == nil }.count
+    }
     private var csv: String { AstroBinCSV.csv(groups: groups, object: object, filterIDs: filterIDs) }
 
     var body: some View {
@@ -1213,8 +1218,10 @@ struct AstroBinCSVBlock: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(filterNames.isEmpty)
-                .help("AstroBin identifies a filter by the number in the URL of its equipment page. Enter it once per filter name.")
-                .popover(isPresented: $showFilterIDs, arrowEdge: .top) { filterIDEditor }
+                .help("AstroBin identifies a filter by the number in the URL of its equipment page. L, R, G, B, Ha, OIII and SII are preset with Baader 2\" filters — open this to see them or to enter your own, once per filter name.")
+                .popover(isPresented: $showFilterIDs, arrowEdge: .top) {
+                    AstroBinFilterIDEditor(filterNames: filterNames, filterIDs: $filterIDs)
+                }
             }
             HStack(alignment: .top, spacing: 6) {
                 ScrollView {
@@ -1240,40 +1247,74 @@ struct AstroBinCSVBlock: View {
         .background(Color(NSColor.controlBackgroundColor))
     }
 
-    private var filterIDEditor: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("AstroBin filter IDs")
-                .font(.system(size: 12, weight: .semibold))
-            Text("The number at the end of the filter's page URL in AstroBin's equipment database. Without an ID the filter cell stays empty.")
-                .font(.system(size: 10))
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            ForEach(filterNames, id: \.self) { name in
-                HStack {
-                    Text(name)
-                        .font(.system(size: 11, design: .monospaced))
-                        .frame(width: 90, alignment: .leading)
-                    TextField("ID", text: Binding(
-                        get: { filterIDs[AstroBinCSV.filterKey(name)] ?? "" },
-                        set: { newValue in
-                            let digits = newValue.filter(\.isNumber)
-                            filterIDs[AstroBinCSV.filterKey(name)] = digits.isEmpty ? nil : digits
-                            AstroBinCSV.saveFilterIDs(filterIDs)
-                        }))
-                        .textFieldStyle(.roundedBorder)
-                        .controlSize(.small)
-                        .frame(width: 90)
-                }
-            }
-        }
-        .padding(12)
-        .frame(width: 260)
-    }
-
     private func copy(_ csv: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(csv, forType: .string)
         copied = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { copied = false }
+    }
+}
+
+/// The "Filter IDs" popover of the AstroBin CSV block (own view since 6.13.2 so its states can
+/// be rendered in a test): one ID field per filter name of the shown object. A field shows the
+/// ID the CSV will carry — the user's own entry, else the built-in default with the name of the
+/// equipment item it stands for. Every edit is stored at once (`AstroBinCSV.saveFilterIDs`).
+struct AstroBinFilterIDEditor: View {
+    let filterNames: [String]
+    @Binding var filterIDs: [String: String]
+
+    /// True when a listed filter with a built-in default carries an own entry — "Restore Defaults" has something to do.
+    private var hasOverriddenDefaults: Bool {
+        filterNames.contains { AstroBinCSV.defaultFilter(for: $0) != nil && filterIDs[AstroBinCSV.filterKey($0)] != nil }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("AstroBin filter IDs")
+                .font(.system(size: 12, weight: .semibold))
+            Text("The number at the end of the filter's page URL in AstroBin's equipment database. L, R, G, B, Ha, OIII and SII are preset with Baader 2\" filters: replace the number with your own filter's, or empty the field to write no filter. The field shows what the CSV carries.")
+                .font(.system(size: 10))
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            ForEach(filterNames, id: \.self) { name in
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack {
+                        Text(name)
+                            .font(.system(size: 11, design: .monospaced))
+                            .frame(width: 90, alignment: .leading)
+                        // The field shows the ID the CSV will carry: the own entry, else the built-in default.
+                        TextField("ID", text: Binding(
+                            get: { AstroBinCSV.resolvedFilterID(for: name, userIDs: filterIDs) ?? "" },
+                            set: { newValue in
+                                filterIDs = AstroBinCSV.editedFilterIDs(filterIDs, name: name, input: newValue)
+                                AstroBinCSV.saveFilterIDs(filterIDs)
+                            }))
+                            .textFieldStyle(.roundedBorder)
+                            .controlSize(.small)
+                            .frame(width: 90)
+                    }
+                    // Which equipment item a built-in default attributes to the image.
+                    if AstroBinCSV.usesDefaultFilterID(for: name, userIDs: filterIDs),
+                       let fallback = AstroBinCSV.defaultFilter(for: name) {
+                        Text("Default: \(fallback.item)")
+                            .font(.system(size: 9))
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            if hasOverriddenDefaults {
+                Button("Restore Defaults") {
+                    for name in filterNames where AstroBinCSV.defaultFilter(for: name) != nil {
+                        filterIDs[AstroBinCSV.filterKey(name)] = nil
+                    }
+                    AstroBinCSV.saveFilterIDs(filterIDs)
+                }
+                .controlSize(.small)
+                .help("Use the built-in Baader IDs again for the filters listed here")
+            }
+        }
+        .padding(12)
+        .frame(width: 300)
     }
 }

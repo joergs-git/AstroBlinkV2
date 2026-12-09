@@ -1062,8 +1062,13 @@ struct AIsaacContextBuilder {
         solving, VLM Check and SSWEIGHT export are unavailable until then; nothing goes to the Frame History.
         - AstroBin CSV (6.13.0): Session Overview, below the fact sheet — light frames as AstroBin acquisition CSV (one \
         line per night x filter x sub length; date, filter, number, duration, plus binning, gain, sensorCooling, bortle, \
-        meanFwhm, temperature when known) for AstroBin's "Import from CSV". The filter column needs AstroBin's numeric \
-        filter ID (number in the filter page URL), entered once per filter name under "Filter IDs".
+        meanFwhm, temperature when known) for AstroBin's "Import from CSV". The filter column carries AstroBin's numeric \
+        filter ID (number in the filter page URL). Since 6.13.2 L, R, G, B, Ha, OIII and SII are preset with Baader 2" \
+        filters (L 2411, R 5110, G 5006, B 4988, Ha 5017, OIII 5069, SII 5118); under "Filter IDs" each field shows the \
+        ID the CSV carries and which filter a preset stands for — the user types an own ID over it (remembered per \
+        filter name, always wins) or empties the field to write no filter; "Restore Defaults" brings the presets back. \
+        Dual-band and other filters, names that state a bandwidth ("Ha_3nm") and "Clear" have no preset and stay \
+        empty until an ID is entered.
         - Cmd+/Cmd-: 25% step zoom. Cmd+0: fit to view. Cmd+1: 100%. Cmd+2: 200%.
 
         BLIND CURATION MODE (Cmd+Shift+B):

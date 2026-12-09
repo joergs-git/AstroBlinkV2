@@ -14,6 +14,15 @@ Nice side effect: Finally you have a native XISF and FITS Quicklook for macOS. (
 
 ---
 
+## What's New in v6.13.2 (Build 129)
+
+**AstroBin CSV: filters filled in out of the box.** The `filter` column of the AstroBin CSV block
+stayed empty until you had entered AstroBin's numeric filter IDs yourself. L, R, G, B, Ha, OIII
+and SII are now preset with Baader's 2" filters (CMOS-optimized R/G/B, UV/IR Cut / Luminance,
+6.5 nm narrowband). Using other filters? Open **Filter IDs** once: each field shows the ID the CSV
+carries and which filter a preset stands for — type your own number over it, or empty the field.
+Your own entries are remembered and always win.
+
 ## What's New in v6.13.1 (Build 128)
 
 **Blink movie export no longer comes out black on Intel Macs.** On a Mac with an Intel processor
