@@ -14,6 +14,14 @@ Nice side effect: Finally you have a native XISF and FITS Quicklook for macOS. (
 
 ---
 
+## What's New in v6.13.3 (Build 130)
+
+**GPU work respects the limits of Intel graphics.** Stretch, debayer, star detection, stacking and
+the other image operations were handed to the graphics card in blocks of a fixed size that Apple
+silicon always allows, but Intel graphics may not. The block size now follows what the card
+reports. A precaution after the Intel fix in 6.13.1 — nothing changes on Apple silicon, where
+every measured value of the reference set is identical before and after.
+
 ## What's New in v6.13.2 (Build 129)
 
 **AstroBin CSV: filters filled in out of the box.** The `filter` column of the AstroBin CSV block

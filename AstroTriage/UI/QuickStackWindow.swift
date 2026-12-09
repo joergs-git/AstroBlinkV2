@@ -134,9 +134,7 @@ func renderFloatToTexture(
     encoder.setTexture(outputTex, index: 0)
     encoder.setBytes(&params, length: MemoryLayout<RestretchParams>.size, index: 1)
 
-    let tg = MTLSize(width: 32, height: 32, depth: 1)
-    let grid = MTLSize(width: (width + 31) / 32, height: (height + 31) / 32, depth: 1)
-    encoder.dispatchThreadgroups(grid, threadsPerThreadgroup: tg)
+    encoder.dispatchGrid(width: width, height: height, pipeline: pipeline)
     encoder.endEncoding()
     cmdBuf.commit()
     cmdBuf.waitUntilCompleted()
@@ -173,7 +171,7 @@ func renderFloatToTexture(
                 e.setComputePipelineState(denoisePipe)
                 e.setTexture(currentResult, index: 0); e.setTexture(texA, index: 1)
                 e.setBytes(&p1, length: MemoryLayout<DenoiseParams>.size, index: 0)
-                e.dispatchThreadgroups(grid, threadsPerThreadgroup: tg); e.endEncoding()
+                e.dispatchGrid(width: width, height: height, pipeline: denoisePipe); e.endEncoding()
                 cb.commit(); cb.waitUntilCompleted()
             }
 
@@ -185,7 +183,7 @@ func renderFloatToTexture(
                 e.setComputePipelineState(chromaPipe)
                 e.setTexture(texA, index: 0); e.setTexture(texB, index: 1)
                 e.setBytes(&p2, length: MemoryLayout<DenoiseParams>.size, index: 0)
-                e.dispatchThreadgroups(grid, threadsPerThreadgroup: tg); e.endEncoding()
+                e.dispatchGrid(width: width, height: height, pipeline: chromaPipe); e.endEncoding()
                 cb.commit(); cb.waitUntilCompleted()
             }
             currentResult = texB
@@ -234,7 +232,7 @@ func renderFloatToTexture(
                         e.setTexture(curEst, index: 1)
                         e.setTexture(ratioTex, index: 2)
                         e.setBytes(&rlp, length: MemoryLayout<RLParams>.size, index: 0)
-                        e.dispatchThreadgroups(grid, threadsPerThreadgroup: tg); e.endEncoding()
+                        e.dispatchGrid(width: width, height: height, pipeline: ratioPipe); e.endEncoding()
                         cb.commit(); cb.waitUntilCompleted()
                     }
                     // Step 2: estimate *= convolve(ratio, PSF)
@@ -244,7 +242,7 @@ func renderFloatToTexture(
                         e.setTexture(ratioTex, index: 1)
                         e.setTexture(newEst, index: 2)
                         e.setBytes(&rlp, length: MemoryLayout<RLParams>.size, index: 0)
-                        e.dispatchThreadgroups(grid, threadsPerThreadgroup: tg); e.endEncoding()
+                        e.dispatchGrid(width: width, height: height, pipeline: updatePipe); e.endEncoding()
                         cb.commit(); cb.waitUntilCompleted()
                     }
                     swap(&curEst, &newEst)
@@ -274,7 +272,7 @@ func renderFloatToTexture(
                         e.setComputePipelineState(sharpPipe)
                         e.setTexture(src, index: 0); e.setTexture(dst, index: 1)
                         e.setBytes(&sp, length: MemoryLayout<SharpenParams>.size, index: 0)
-                        e.dispatchThreadgroups(grid, threadsPerThreadgroup: tg); e.endEncoding()
+                        e.dispatchGrid(width: width, height: height, pipeline: sharpPipe); e.endEncoding()
                         cb.commit(); cb.waitUntilCompleted()
                     }
                     if i < scales.count - 1 {

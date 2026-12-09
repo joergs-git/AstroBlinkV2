@@ -41,9 +41,6 @@ enum WienerDeconvolution {
         let blurredBuf = device.makeBuffer(length: totalSize * 4, options: .storageModeShared)!
         let outputBuf = device.makeBuffer(length: totalSize * 4, options: .storageModeShared)!
 
-        let tg = MTLSize(width: 32, height: 32, depth: 1)
-        let g = MTLSize(width: (width + 31) / 32, height: (height + 31) / 32, depth: 1)
-
         // Blur at PSF radius (2-pass box blur)
         guard let cmd1 = queue.makeCommandBuffer() else { return nil }
 
@@ -55,7 +52,7 @@ enum WienerDeconvolution {
             enc.setBuffer(input, offset: 0, index: 0)
             enc.setBuffer(output, offset: 0, index: 1)
             enc.setBuffer(pb, offset: 0, index: 2)
-            enc.dispatchThreadgroups(g, threadsPerThreadgroup: tg)
+            enc.dispatchGrid(width: width, height: height, pipeline: blurPipeline)
             enc.endEncoding()
         }
 
@@ -76,7 +73,7 @@ enum WienerDeconvolution {
         enc2.setBuffer(blurredBuf, offset: 0, index: 1)
         enc2.setBuffer(outputBuf, offset: 0, index: 2)
         enc2.setBuffer(wpBuf, offset: 0, index: 3)
-        enc2.dispatchThreadgroups(g, threadsPerThreadgroup: tg)
+        enc2.dispatchGrid(width: width, height: height, pipeline: wienerPipeline)
         enc2.endEncoding()
         cmd2.commit()
         cmd2.waitUntilCompleted()
@@ -101,7 +98,7 @@ enum WienerDeconvolution {
         enc4.setBuffer(blurredBuf, offset: 0, index: 1)
         enc4.setBuffer(tempBuf, offset: 0, index: 2)     // write to temp
         enc4.setBuffer(hpBuf, offset: 0, index: 3)
-        enc4.dispatchThreadgroups(g, threadsPerThreadgroup: tg)
+        enc4.dispatchGrid(width: width, height: height, pipeline: wienerPipeline)
         enc4.endEncoding()
         cmd4.commit()
         cmd4.waitUntilCompleted()

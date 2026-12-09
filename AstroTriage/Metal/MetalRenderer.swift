@@ -197,13 +197,7 @@ class MetalRenderer: NSObject, MTKViewDelegate {
         encoder.setBytes(&h, length: 4, index: 3)
         encoder.setBytes(&pat, length: 4, index: 4)
 
-        let threadGroupSize = MTLSize(width: 32, height: 32, depth: 1)
-        let threadGroups = MTLSize(
-            width: (raw.width + 31) / 32,
-            height: (raw.height + 31) / 32,
-            depth: 1
-        )
-        encoder.dispatchThreadgroups(threadGroups, threadsPerThreadgroup: threadGroupSize)
+        encoder.dispatchGrid(width: raw.width, height: raw.height, pipeline: pipeline)
         encoder.endEncoding()
         commandBuffer.commit()
         commandBuffer.waitUntilCompleted()
@@ -375,13 +369,7 @@ class MetalRenderer: NSObject, MTKViewDelegate {
             encoder.setBuffer(stfBuf, offset: 0, index: 4)
             encoder.setTexture(outTexture, index: 0)
 
-            let threadgroupSize = MTLSize(width: 32, height: 32, depth: 1)
-            let gridSize = MTLSize(
-                width: (image.width + 31) / 32,
-                height: (image.height + 31) / 32,
-                depth: 1
-            )
-            encoder.dispatchThreadgroups(gridSize, threadsPerThreadgroup: threadgroupSize)
+            encoder.dispatchGrid(width: image.width, height: image.height, pipeline: computePipeline)
             encoder.endEncoding()
 
             displayTexture = outTexture
@@ -425,13 +413,7 @@ class MetalRenderer: NSObject, MTKViewDelegate {
                 var params = postProcessParams
                 ppEncoder.setBytes(&params, length: MemoryLayout<PostProcessParamsData>.size, index: 0)
 
-                let tgSize = MTLSize(width: 32, height: 32, depth: 1)
-                let gridSize = MTLSize(
-                    width: (displayTexture.width + 31) / 32,
-                    height: (displayTexture.height + 31) / 32,
-                    depth: 1
-                )
-                ppEncoder.dispatchThreadgroups(gridSize, threadsPerThreadgroup: tgSize)
+                ppEncoder.dispatchGrid(width: displayTexture.width, height: displayTexture.height, pipeline: postPipeline)
                 ppEncoder.endEncoding()
 
                 self.postProcessOutputTexture = ppOutput

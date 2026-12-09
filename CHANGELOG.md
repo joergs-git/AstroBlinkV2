@@ -4,6 +4,22 @@ All notable changes to AstroBlink & AIsaac will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [6.13.3] — 2026-12-09
+
+### Changed
+
+- **GPU work respects the limits of Intel graphics.** Everything AstroBlink computes on the
+  graphics card — stretch, debayer, previews, star detection and the star-shape fits, stacking,
+  denoise, sharpening, gradient removal — was handed to the card in blocks of a fixed size
+  (32 × 32 pixels at a time). Apple silicon allows that size for every one of the app's 20
+  operations. Intel graphics can allow less for some of them, and a block above the card's limit
+  is undefined: the operation may not run at all. The block size is now taken from what the card
+  reports, and stays 32 × 32 wherever that is allowed. Nothing changes on Apple silicon: on the
+  104-frame reference set every measured value is identical before and after, down to each of
+  the 5620 measured stars. This is a precaution after 6.13.1 (the black movie export on an Intel
+  Mac) — no failure of this kind has been reported, and like 6.13.1 it could not be tried on an
+  Intel Mac before the release.
+
 ## [6.13.2] — 2026-12-09
 
 ### Changed
