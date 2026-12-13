@@ -1,8 +1,11 @@
 // v3.12.0 — Side-by-side image comparison window
 // v5.25.1 — Metadata redesign (BEST/SELECTED labels, metric comparison bar),
 //           keyboard shortcuts (+/-, Cmd+1/2 zoom, C star toggle, 0 reset)
+// v6.14.0 — Two-frame Compare: two highlighted frames next to each other (pair mode)
 // "Compare with Best" opens the best-quality image from the same group (target + filter + exposure)
 // next to the selected image. Zoom and pan are synchronized between both views.
+// In pair mode the same window shows two frames the user picked: both sides are labelled with
+// their session number, and both get the star circles and their recommendation.
 import SwiftUI
 import MetalKit
 
@@ -64,11 +67,35 @@ struct CompareMetadata {
 
 enum CompareWindowController {
 
-    /// Open a comparison window: best image (left) vs selected image (right)
+    /// Star overlay data of one frame: measured stars in normalized [0,1] coordinates with
+    /// eccentricity, PA and axis ratio (for the circles and direction arrows).
+    static func starOverlayData(for entry: ImageEntry) -> [(x: CGFloat, y: CGFloat, ecc: Double, pa: Double?, axisRatio: Double?)] {
+        guard let details = entry.starDetails,
+              let w = entry.width, let h = entry.height,
+              w > 0, h > 0 else { return [] }
+        return details.map { star in
+            (x: CGFloat(star.x) / CGFloat(w),
+             y: CGFloat(star.y) / CGFloat(h),
+             ecc: star.eccentricity,
+             pa: star.positionAngle,
+             axisRatio: star.axisRatio)
+        }
+    }
+
+    /// Side label of a frame in pair mode: its running session number as the file list shows
+    /// it ("#0166"), or the given fallback when the frame has none.
+    static func pairLabel(for entry: ImageEntry, fallback: String) -> String {
+        entry.sessionNumberLabel.map { "#\($0)" } ?? fallback
+    }
+
+    /// Open a comparison window: best image (left) vs selected image (right).
+    /// With `pair: true` the two entries are frames the user picked to compare with each
+    /// other: `bestEntry` is simply the left frame, `selectedEntry` the right one, and both
+    /// are shown the way the selected frame is (label, star circles, recommendation).
     static func open(selectedEntry: ImageEntry, bestEntry: ImageEntry,
                      device: MTLDevice, nightMode: Bool, debayerEnabled: Bool,
                      rotateSelected: Bool = false, rotateBest: Bool = false,
-                     fallbackReason: String? = nil) {
+                     fallbackReason: String? = nil, pair: Bool = false) {
         let selectedURL = selectedEntry.decodingURL
         let bestURL = bestEntry.decodingURL
         let bayerSel = debayerEnabled ? selectedEntry.bayerPattern : nil
@@ -123,19 +150,13 @@ enum CompareWindowController {
 
             // Convert star details to normalized coordinates [0,1] for overlay rendering
             // Includes PA and axis ratio for direction arrows
-            let selStarProblems: [(x: CGFloat, y: CGFloat, ecc: Double, pa: Double?, axisRatio: Double?)] = {
-                guard let details = selectedEntry.starDetails,
-                      let w = selectedEntry.width, let h = selectedEntry.height,
-                      w > 0, h > 0 else { return [] }
-                return details.map { star in
-                    (x: CGFloat(star.x) / CGFloat(w),
-                     y: CGFloat(star.y) / CGFloat(h),
-                     ecc: star.eccentricity,
-                     pa: star.positionAngle,
-                     axisRatio: star.axisRatio)
-                }
-            }()
+            let selStarProblems = starOverlayData(for: selectedEntry)
             let selConsensusPA = selectedEntry.trailingPA
+            // Pair mode: the left frame is a picked frame too and gets its circles as well
+            let leftStarProblems = pair ? starOverlayData(for: bestEntry) : []
+            let leftConsensusPA = pair ? bestEntry.trailingPA : nil
+            let leftLabel = pair ? pairLabel(for: bestEntry, fallback: "LEFT") : nil
+            let rightLabel = pair ? pairLabel(for: selectedEntry, fallback: "RIGHT") : nil
 
             await MainActor.run {
                 let syncState = SyncedZoomState()
@@ -162,7 +183,12 @@ enum CompareWindowController {
                     consensusPA: selConsensusPA,
                     rotateLeft: rotateBest,
                     rotateRight: rotateSelected,
-                    syncState: syncState
+                    syncState: syncState,
+                    isPair: pair,
+                    leftProblemStars: leftStarProblems,
+                    leftConsensusPA: leftConsensusPA,
+                    leftLabel: leftLabel,
+                    rightLabel: rightLabel
                 )
                 // Load font scale from persisted settings
                 let savedScale = AppSettings.loadFloat(for: .fontScale).map { CGFloat($0) } ?? 1.0
@@ -175,7 +201,10 @@ enum CompareWindowController {
                     styleMask: [.titled, .closable, .resizable, .miniaturizable],
                     backing: .buffered, defer: false
                 )
-                window.title = "Compare: \(selectedEntry.filename) vs Best"
+                // The "Compare:" prefix is what KeyboardHandler and the loading panel look for.
+                window.title = pair
+                    ? "Compare: \(bestEntry.filename) vs \(selectedEntry.filename)"
+                    : "Compare: \(selectedEntry.filename) vs Best"
                 window.contentView = hostingView
                 window.minSize = NSSize(width: 800, height: 400)
                 window.isReleasedWhenClosed = false
@@ -198,6 +227,14 @@ struct CompareView: View {
     let rotateLeft: Bool
     let rotateRight: Bool
     @ObservedObject var syncState: SyncedZoomState
+    // Pair mode (two frames the user picked): the left frame gets what only the selected
+    // frame has in "with Best" mode — its own label, star circles and recommendation.
+    // All defaults reproduce the "with Best" window exactly.
+    var isPair: Bool = false
+    var leftProblemStars: [(x: CGFloat, y: CGFloat, ecc: Double, pa: Double?, axisRatio: Double?)] = []
+    var leftConsensusPA: Double? = nil
+    var leftLabel: String? = nil
+    var rightLabel: String? = nil
     @Environment(\.fontScale) private var fontScale
 
     private func fs(_ base: CGFloat) -> CGFloat { round(base * fontScale) }
@@ -209,10 +246,16 @@ struct CompareView: View {
             HStack(spacing: 2) {
                 // Left: Best image + label
                 VStack(spacing: 0) {
-                    SyncedZoomableView(texture: leftTexture, syncState: syncState, rotate180: rotateLeft)
-                        .id("compare-left")
+                    SyncedZoomableView(
+                        texture: leftTexture, syncState: syncState,
+                        starOverlayData: leftProblemStars,
+                        consensusPA: leftConsensusPA,
+                        showStarOverlay: syncState.showStarOverlay,
+                        rotate180: rotateLeft
+                    )
+                    .id("compare-left")
                     sideLabel(meta: bestMeta,
-                              label: bestMeta.fallbackReason != nil ? "BEST (\(bestMeta.fallbackReason!))" : "BEST",
+                              label: leftLabel ?? (bestMeta.fallbackReason != nil ? "BEST (\(bestMeta.fallbackReason!))" : "BEST"),
                               color: bestColor)
                 }
 
@@ -228,7 +271,7 @@ struct CompareView: View {
                         rotate180: rotateRight
                     )
                     .id("compare-right")
-                    sideLabel(meta: selectedMeta, label: "SELECTED", color: selColor)
+                    sideLabel(meta: selectedMeta, label: rightLabel ?? "SELECTED", color: selColor)
                 }
             }
             .layoutPriority(1)
@@ -285,7 +328,12 @@ struct CompareView: View {
 
     private var metricsStrip: some View {
         HStack(spacing: 72) {
-            if let rec = selectedMeta.recommendation, !rec.isEmpty {
+            if isPair {
+                // Pair mode: each frame's recommendation at its own end of the strip
+                if let rec = bestMeta.recommendation, !rec.isEmpty {
+                    pairRecLabel(rec, frame: leftLabel)
+                }
+            } else if let rec = selectedMeta.recommendation, !rec.isEmpty {
                 recLabel(rec)
             }
             Spacer()
@@ -295,6 +343,9 @@ struct CompareView: View {
             metricPair("Ecc", bestVal: bestMeta.ecc, selVal: selectedMeta.ecc, fmt: "%.2f")
             snrPair
             Spacer()
+            if isPair, let rec = selectedMeta.recommendation, !rec.isEmpty {
+                pairRecLabel(rec, frame: rightLabel)
+            }
         }
         .padding(.horizontal, 12).padding(.vertical, 4)
         .background(metricsBackground)
@@ -313,11 +364,12 @@ struct CompareView: View {
             }
             .buttonStyle(.bordered).controlSize(.mini)
 
-            if !problemStars.isEmpty {
+            if !problemStars.isEmpty || !leftProblemStars.isEmpty {
                 Toggle(isOn: $syncState.showStarOverlay) {
                     HStack(spacing: 2) {
                         Image(systemName: "circle.circle").font(.system(size: fs(10)))
-                        Text("\(problemStars.count)").font(.system(size: fs(10), design: .monospaced))
+                        Text(isPair ? "\(leftProblemStars.count) | \(problemStars.count)" : "\(problemStars.count)")
+                            .font(.system(size: fs(10), design: .monospaced))
                     }
                 }
                 .toggleStyle(.switch).controlSize(.mini)
@@ -377,15 +429,29 @@ struct CompareView: View {
         }
     }
 
+    private func recColor(_ rec: String) -> Color {
+        if rec.hasPrefix("KEEP") { return bestColor }
+        if rec.hasPrefix("DELETE") { return .red }
+        if rec.hasPrefix("REVIEW") { return selColor }
+        return .secondary
+    }
+
     private func recLabel(_ rec: String) -> some View {
-        let color: Color
-        if rec.hasPrefix("KEEP") { color = bestColor }
-        else if rec.hasPrefix("DELETE") { color = .red }
-        else if rec.hasPrefix("REVIEW") { color = selColor }
-        else { color = .secondary }
-        return Text("\u{2192} \(rec)")
+        Text("\u{2192} \(rec)")
             .font(.system(size: fs(12), weight: .bold, design: .monospaced))
-            .foregroundColor(color)
+            .foregroundColor(recColor(rec))
+    }
+
+    /// Pair mode: "#0166 → KEEP" — names the frame the recommendation belongs to, stays on
+    /// one line (two long reasons must not squeeze the metrics) and shows the full text as
+    /// a tooltip.
+    private func pairRecLabel(_ rec: String, frame: String?) -> some View {
+        Text("\(frame.map { $0 + " " } ?? "")\u{2192} \(rec)")
+            .font(.system(size: fs(12), weight: .bold, design: .monospaced))
+            .foregroundColor(recColor(rec))
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .help(rec)
     }
 }
 

@@ -4,6 +4,27 @@ All notable changes to AstroBlink & AIsaac will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [6.14.0] — 2026-12-13
+
+### Added
+
+- **Compare two frames of your choice with each other.** Until now Compare always put the
+  displayed frame next to the best frame of its group. Highlight exactly two rows in the file list
+  (Cmd-click or Shift-click) and press **C** — or right-click one of them and choose **Compare the
+  2 Selected Frames** — and the same window shows those two side by side. Synchronized zoom and
+  pan, the metric line (stars, FWHM, HFR, eccentricity, SNR) and all keys work as before. What is
+  different in this mode:
+  - each side is labelled with the frame's running number from the "#" column (`#0166`, `#0167`)
+    instead of BEST / SELECTED;
+  - both frames get the star circles (the count next to the switch reads `left | right`) and both
+    get their own recommendation, each at its end of the metric line;
+  - the frame with the better quality rating is on the left; with the same rating the upper row
+    of the list is on the left, so two frames of equal standing never swap sides;
+  - no rating is needed, and the two frames may differ in filter, exposure or target — you chose
+    them.
+  With one row or more than two rows highlighted nothing changes: C and "Compare with Best"
+  compare with the best frame of the group.
+
 ## [6.13.3] — 2026-12-09
 
 ### Changed

@@ -28,7 +28,7 @@
 | D | Toggle debayer for OSC images |
 | N | Toggle night mode (red-on-black) |
 | I | Toggle FITS/XISF header inspector |
-| C | Compare current frame with group's best |
+| C | Compare current frame with group's best — with two rows highlighted: those two frames with each other |
 | + / - | Zoom in / out |
 | 0 | Reset zoom to fit |
 | Double-click | Reset zoom to fit / Open image preview |

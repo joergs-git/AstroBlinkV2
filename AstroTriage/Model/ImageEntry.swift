@@ -308,18 +308,34 @@ struct ImageEntry: Identifiable, Hashable {
     /// could still carry the highest z of its group and be offered as "Best".
     /// Returns true when `a` is a WORSE reference than `b` (usable with `max(by:)`).
     static func isWorseCompareReference(_ a: ImageEntry, _ b: ImageEntry) -> Bool {
-        func rank(_ e: ImageEntry) -> Int {
-            switch e.qualityTier {
-            case .excellent: return 3
-            case .good: return 2
-            case .borderline, .uncertain: return 1
-            case .trash: return 0
-            case nil: return -1
-            }
-        }
-        let ra = rank(a), rb = rank(b)
+        let ra = compareTierRank(a.qualityTier), rb = compareTierRank(b.qualityTier)
         if ra != rb { return ra < rb }
         return (a.qualityZScore ?? -100) < (b.qualityZScore ?? -100)
+    }
+
+    /// Rank of a quality tier as a Compare reference: higher is better, an unrated frame
+    /// ranks below trash. Shared by "Compare with Best" and the two-frame Compare.
+    static func compareTierRank(_ tier: QualityTier?) -> Int {
+        switch tier {
+        case .excellent: return 3
+        case .good: return 2
+        case .borderline, .uncertain: return 1
+        case .trash: return 0
+        case nil: return -1
+        }
+    }
+
+    /// Side order when two frames the user picked are compared with each other (6.14.0).
+    /// The Compare window reads "reference on the left, frame in question on the right", so
+    /// the frame with the better quality tier goes left. With equal tiers (or two unrated
+    /// frames) the order of the file list decides — the upper row is left. The z-score
+    /// inside a tier is deliberately NOT used: it moves a little from run to run, and two
+    /// frames of the same tier must not swap sides between two looks at them.
+    /// - Parameters: `upper` is the frame higher up in the file list, `lower` the other one.
+    static func comparePairOrder(upper: ImageEntry, lower: ImageEntry) -> (left: ImageEntry, right: ImageEntry) {
+        compareTierRank(lower.qualityTier) > compareTierRank(upper.qualityTier)
+            ? (left: lower, right: upper)
+            : (left: upper, right: lower)
     }
 
     // Display helpers: prefer header/filename values, fall back to computed

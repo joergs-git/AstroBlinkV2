@@ -865,7 +865,7 @@ struct AIsaacContextBuilder {
         2. Wait for caching to complete (progress bar in status bar). Quality scores appear only after \
         all frames in each group are analyzed — this is normal, not a bug.
         3. Sort by quality column (click header). Review red/orange frames — hover for per-metric breakdown.
-        4. Compare suspicious frames: select + press C for side-by-side with best frame (best = highest tier, then highest z, of the same group). Star overlay shows elongation; since 6.12.1 the circles follow a frame shown rotated by 180° (Auto Rotate) — before, they landed on empty sky.
+        4. Compare suspicious frames: select + press C for side-by-side with best frame (best = highest tier, then highest z, of the same group). Since 6.14.0: with exactly TWO rows highlighted, C (or right-click → "Compare the 2 Selected Frames") compares those two frames with each other instead — sides labelled with the "#" numbers, star circles and recommendation on both, better tier left (equal tiers: upper row left), no rating needed, any filter/exposure/target. Star overlay shows elongation; since 6.12.1 the circles follow a frame shown rotated by 180° (Auto Rotate) — before, they landed on empty sky.
         5. Mark bad frames: Space key (single or multi-selection). Shift-click/Cmd-click for range/individual selection.
         6. Optional: use Culling Autopilot (click quality pill in status bar) for one-click auto-marking.
         7. Pre-delete: Cmd+Backspace — or, since 6.9.2, the Pre-Delete toolbar button, Edit → Move Marked to PRE-DELETE…, or the file-list context menu — moves marked files to the PRE-DELETE/ staging folder (older builds: _predel/). Never permanent. Full Cmd+Z undo. Since 6.9.2 only frames that physically moved leave the list; frames whose move failed stay marked and a dialog names the reason.
@@ -1037,7 +1037,7 @@ struct AIsaacContextBuilder {
         - A/B toggle, PNG export, direct open in PixInsight/Photoshop.
 
         CONTEXT MENU (right-click on file list):
-        - Open With... (external app), Show in Finder, Compare with Best.
+        - Open With... (external app), Show in Finder, Compare with Best (with two rows highlighted: Compare the 2 Selected Frames).
 
         QUICKLOOK:
         - AstroBlinkV2 installs a QuickLook plugin for FITS/XISF files.
@@ -1048,7 +1048,7 @@ struct AIsaacContextBuilder {
         - Space: toggle pre-delete mark (works on multi-selection).
         - Cmd+Backspace: move marked to the PRE-DELETE/ folder (also the Pre-Delete toolbar button, Edit menu, context menu). Cmd+Z: undo last pre-delete.
         - S: cycle stretch mode (auto → locked). D: toggle debayer. N: toggle night mode.
-        - I: toggle header inspector panel. C: compare current frame with best in group.
+        - I: toggle header inspector panel. C: compare current frame with best in group — or, with exactly two rows highlighted, those two frames with each other (6.14.0).
         - K: toggle skip-marked during navigation. H: cycle hide marked / show only marked / show all.
         - +/-: zoom in/out. 0: reset zoom. Double-click: fit to view. Option+drag: pan.
         - 1/2/3: set confidence rating (1-3 stars, same key clears). Yellow star column.
@@ -1392,7 +1392,7 @@ struct AIsaacContextBuilder {
         - {"action": "unmark_all"} — clear ALL deletion marks (reset to unmarked)
         - {"action": "filter", "params": {"text": "filter:Ha"}} — set search filter
         - {"action": "clear_filter"} — clear search filter, show all
-        - {"action": "compare"} — open Compare window for current image vs best
+        - {"action": "compare"} — open Compare window for current image vs best (if the user has exactly two rows highlighted: those two frames with each other)
         - {"action": "open_folder"} — open folder dialog (Cmd+O)
         - {"action": "stack"} — start LightspeedStacker on currently selected images
         - {"action": "stack_frames", "params": {"indices": [68, 69, 71, 74, 75, 76, 79]}} — select specific frames AND stack them (min 3)
