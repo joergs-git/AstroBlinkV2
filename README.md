@@ -14,6 +14,15 @@ Nice side effect: Finally you have a native XISF and FITS Quicklook for macOS. (
 
 ---
 
+## What's New in v6.14.0 (Build 131)
+
+**Compare any two frames with each other.** Highlight two rows and press C (or right-click →
+"Compare the 2 Selected Frames"): the Compare window shows exactly those two side by side instead
+of one frame against the best of its group. Both sides carry the frame's number from the "#"
+column, the star circles and their own recommendation; the better-rated frame is on the left,
+with equal ratings the upper row. It needs no rating and works across filters, exposures and
+targets. With any other selection C still compares with the best frame.
+
 ## What's New in v6.13.3 (Build 130)
 
 **GPU work respects the limits of Intel graphics.** Stretch, debayer, star detection, stacking and
@@ -557,7 +566,7 @@ AstroBlink ships an embedded [Model Context Protocol](https://modelcontextprotoc
 - **LightspeedStacker** — GPU warp+accumulate stacking, 10-20x faster than CPU. Hash-based triangle matching, Lanczos-3 interpolation, min/max pixel rejection. Color Combine for mono filter palettes (SHO, HOO, LRGB).
 - **GPU Post-Processing** — real-time stretch, sharpening, contrast, dark level, color saturation, bilateral denoise, Richardson-Lucy deconvolution, gradient removal, Wiener deconvolution, structure enhancement.
 - **Metal GPU Rendering** — PixInsight-compatible STF auto-stretch, zero-copy Apple Silicon buffers, <32ms navigation on cache hit.
-- **Compare with Best (C key)** — side-by-side synchronized zoom/pan with star eccentricity overlay and PA direction arrows.
+- **Compare with Best (C key)** — side-by-side synchronized zoom/pan with star eccentricity overlay and PA direction arrows. With two rows highlighted, C compares those two frames with each other.
 - **Culling Autopilot** — one-click auto-marking (Conservative/Balanced/Aggressive) with integration impact preview. Convergence guard warns when quality spread is too tight for further culling. Session Spread stats show per-metric distribution.
 - **VLM Check — AI Visual Anomaly Detection (ALPHA)** — experimental feature that generates tiled mosaic wallpapers from your session and sends them to Claude Vision for visual inspection. Includes deviation maps, computational center-anomaly detection, and click-to-mark tiles. Current LLM vision models have not yet demonstrated sufficient accuracy for reliable detection of instrumental artifacts (ice, frost, optical defects) in astronomical sub-exposures. Available for experimentation — results should not be relied upon for culling decisions. Cancellable. Supports highlighted selection (uses all highlighted frames regardless of mark status) or all unmarked frames.
 - **Blink Playback & Video Export** — play/stop button with adjustable delay (0.1–2s) cycles through visible images endlessly. Export as animated GIF (size-constrained) or HEVC .mov with scale, loops, and crop-to-zoom. Multi-select support.

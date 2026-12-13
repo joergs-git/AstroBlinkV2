@@ -850,10 +850,25 @@ class TriageViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Compare with Best
+    // MARK: - Compare (C key, context menu, AIsaac)
 
+    /// The two frames to compare with each other when the highlighted rows are exactly two
+    /// different frames, in side order (see `ImageEntry.comparePairOrder`); nil otherwise.
+    /// `highlighted` is in file-list order (upper row first).
+    nonisolated static func comparePair(in highlighted: [ImageEntry]) -> (left: ImageEntry, right: ImageEntry)? {
+        guard highlighted.count == 2, highlighted[0].url != highlighted[1].url else { return nil }
+        return ImageEntry.comparePairOrder(upper: highlighted[0], lower: highlighted[1])
+    }
+
+    /// Compare entry point. With exactly TWO highlighted frames those two are compared with
+    /// each other (6.14.0); with any other selection the displayed frame is compared with the
+    /// best frame of its group, as before.
     func compareWithBest() {
         if blockedByQuickScan("Compare") { return }
+        if let pair = Self.comparePair(in: selectedEntries) {
+            openCompare(left: pair.left, right: pair.right)
+            return
+        }
         guard let entry = selectedImage,
               let tier = entry.qualityTier, tier != .excellent,
               let device = renderer?.device else { return }
@@ -940,7 +955,42 @@ class TriageViewModel: ObservableObject {
             fallbackReason = "\(bestFilter.isEmpty ? "?" : bestFilter) filter"
         }
 
-        // Show loading indicator while compare images are decoded and stretched
+        showCompareLoadingPanel()
+
+        CompareWindowController.open(
+            selectedEntry: entry, bestEntry: best,
+            device: device, nightMode: nightMode, debayerEnabled: debayerEnabled,
+            rotateSelected: shouldRotateForMeridian(entry),
+            rotateBest: shouldRotateForMeridian(best),
+            fallbackReason: fallbackReason
+        )
+    }
+
+    /// Compares two frames the user picked with each other: `left` and `right` take the
+    /// places of "Best" and "Selected" in the Compare window. Unlike "Compare with Best"
+    /// this needs no quality rating — any two loaded frames can be put side by side.
+    /// Used by the C key (two highlighted rows) and the file list's context menu.
+    func compareFrames(_ highlighted: [ImageEntry]) {
+        if blockedByQuickScan("Compare") { return }
+        guard let pair = Self.comparePair(in: highlighted) else { return }
+        openCompare(left: pair.left, right: pair.right)
+    }
+
+    private func openCompare(left: ImageEntry, right: ImageEntry) {
+        guard let device = renderer?.device else { return }
+        showCompareLoadingPanel()
+        CompareWindowController.open(
+            selectedEntry: right, bestEntry: left,
+            device: device, nightMode: nightMode, debayerEnabled: debayerEnabled,
+            rotateSelected: shouldRotateForMeridian(right),
+            rotateBest: shouldRotateForMeridian(left),
+            pair: true
+        )
+    }
+
+    /// Small floating "Preparing Compare..." panel while both frames are decoded and
+    /// stretched; closes itself when the Compare window appears (or after 4 s).
+    private func showCompareLoadingPanel() {
         statusMessage = "Preparing Compare..."
         let loadingWindow = NSPanel(
             contentRect: NSRect(x: 0, y: 0, width: 260, height: 60),
@@ -975,14 +1025,6 @@ class TriageViewModel: ObservableObject {
                 self.statusMessage = ""
             }
         }
-
-        CompareWindowController.open(
-            selectedEntry: entry, bestEntry: best,
-            device: device, nightMode: nightMode, debayerEnabled: debayerEnabled,
-            rotateSelected: shouldRotateForMeridian(entry),
-            rotateBest: shouldRotateForMeridian(best),
-            fallbackReason: fallbackReason
-        )
     }
 
     // MARK: - Session Management

@@ -846,8 +846,16 @@ extension FileListView {
             openWithItem.submenu = openWithMenu
             menu.addItem(openWithItem)
 
-            // Compare with Best (only if quality tier exists and is not excellent)
-            if let tier = entry.qualityTier, tier != .excellent {
+            // Compare. Two highlighted frames (the clicked row among them) are compared with
+            // each other (6.14.0) — the same thing the C key does for that selection, and it
+            // needs no rating. Otherwise: Compare with Best, only if the clicked frame has a
+            // quality tier and is not excellent.
+            if targetEntries(clickedRow: clickedRow).count == 2 {
+                let pairItem = NSMenuItem(title: "Compare the 2 Selected Frames", action: #selector(compareSelectedPair(_:)), keyEquivalent: "")
+                pairItem.target = self
+                pairItem.tag = clickedRow
+                menu.addItem(pairItem)
+            } else if let tier = entry.qualityTier, tier != .excellent {
                 let compareItem = NSMenuItem(title: "Compare with Best", action: #selector(compareWithBest(_:)), keyEquivalent: "")
                 compareItem.target = self
                 compareItem.tag = clickedRow
@@ -1026,6 +1034,12 @@ extension FileListView {
             guard let text = sender.representedObject as? String else { return }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(text, forType: .string)
+        }
+
+        /// Context menu: compare the two highlighted frames with each other.
+        @objc private func compareSelectedPair(_ sender: NSMenuItem) {
+            let entries = targetEntries(clickedRow: sender.tag)
+            Task { @MainActor in viewModel.compareFrames(entries) }
         }
 
         @objc private func compareWithBest(_ sender: NSMenuItem) {

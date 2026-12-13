@@ -184,7 +184,8 @@ struct KeyboardHandler {
             return true
         }
 
-        // C: Compare with Best (open side-by-side comparison with best frame in group)
+        // C: Compare — two highlighted frames with each other, otherwise the displayed frame
+        // with the best frame of its group (side-by-side window)
         if modifiers.isEmpty, chars == "c" {
             Task { @MainActor in viewModel.compareWithBest() }
             return true

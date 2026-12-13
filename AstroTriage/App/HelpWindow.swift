@@ -116,7 +116,7 @@ struct HelpContentView: View {
                 shortcutRow("S", "Toggle Lock STF (freeze stretch params from current image)")
                 shortcutRow("D", "Toggle debayer for OSC (one-shot-color) images")
                 shortcutRow("N", "Toggle night mode (red-on-black for dark-adapted vision)")
-                shortcutRow("C", "Compare with Best — side-by-side with best frame in group")
+                shortcutRow("C", "Compare — two highlighted frames with each other, otherwise the frame with the best of its group")
                 shortcutRow("Double-click row", "Open image in floating preview with stretch/denoise/deconv")
                 shortcutRow("Cmd + O", "Open folder containing FITS/XISF images")
                 shortcutRow("Cmd + Shift + P", "Plate solve frames with ASTAP (selection, or whole session)")
@@ -263,7 +263,7 @@ struct HelpContentView: View {
                 featureRow("Drag column to reorder", "Column order = sort priority (left to right)")
                 featureRow("Shift/Cmd + click rows", "Multi-select for bulk marking")
                 featureRow("Checkbox / Space", "Mark files for pre-deletion")
-                featureRow("Right-click row", "Copy, Show in Finder, Open With..., Compare with Best")
+                featureRow("Right-click row", "Copy, Show in Finder, Open With..., Compare with Best / Compare the 2 Selected Frames")
                 featureRow("Double-click row", "Open image preview with stretch/denoise/deconv controls")
                 featureRow("Metric bars", "Tiny colored bars below Stars/FWHM/HFR/SNR values show relative ranking within group")
 
@@ -744,6 +744,19 @@ struct HelpBackgroundView: View {
                     red=elongated). Elongated stars show PA direction lines. When trailing consensus \
                     exists, a yellow arrow indicates the trailing direction. \
                     The recommendation (KEEP/DELETE/REVIEW) is shown in bold color at the bottom.
+                    """)
+
+                faqItem("Compare Two Frames (C key with two rows highlighted)",
+                    """
+                    Highlight exactly two rows (Cmd-click or Shift-click) and press C — or right-click \
+                    one of them and choose "Compare the 2 Selected Frames". The same window opens, but \
+                    it shows your two frames next to each other instead of one frame against the best. \
+                    Each side is labelled with the frame's number from the "#" column, and both sides \
+                    get the star circles and their own recommendation. The frame with the better \
+                    quality rating is on the left; if both have the same rating, the upper row of the \
+                    list is on the left. No rating is needed, and the two frames may differ in filter, \
+                    exposure or target. With one row or more than two rows highlighted, C compares \
+                    with the best frame as before.
                     """)
 
                 faqItem("Self-Calibration",

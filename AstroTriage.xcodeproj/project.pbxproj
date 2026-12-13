@@ -37,6 +37,7 @@
 		1E96A2D9C4227C9FDD1B0C55 /* BortleGrid.bin in Resources */ = {isa = PBXBuildFile; fileRef = 2888071D5D7B050F791FC4C6 /* BortleGrid.bin */; };
 		1F1358B7FFF204CED567F3D7 /* ComputeDispatchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99C3501C9E6613591808E10C /* ComputeDispatchTests.swift */; };
 		214AC903CAC333DD384D02B0 /* ScoringConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FE2A6CFE074BF5E3844FCA6 /* ScoringConfig.swift */; };
+		2334A898C7BB3E7F101579B3 /* ComparePairTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10D293F10218A2F097D31A7 /* ComparePairTests.swift */; };
 		2356F4E612C0145A8DAD2063 /* ConvergenceDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EC5D8FEF949DAD6CA5217B2 /* ConvergenceDetector.swift */; };
 		23B43538A03ADD79F5435840 /* SessionOrchestrator+VLM.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F7F3CF02EB3905E2F9744E3 /* SessionOrchestrator+VLM.swift */; };
 		24F035DAFB8EA08760C5F2B7 /* ThresholdLearner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BB5154736A5300B56852D5A /* ThresholdLearner.swift */; };
@@ -531,6 +532,7 @@
 		ED760805A7C9C85AB7BB391E /* ImageViewerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageViewerView.swift; sourceTree = "<group>"; };
 		F0667DF42B4E870F1DA138BF /* QuickLookExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuickLookExtension.entitlements; sourceTree = "<group>"; };
 		F07B25A1534CD73AE0DBCB20 /* FrameHistoryICloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameHistoryICloudSync.swift; sourceTree = "<group>"; };
+		F10D293F10218A2F097D31A7 /* ComparePairTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComparePairTests.swift; sourceTree = "<group>"; };
 		F147389EE788A66FF3B997DF /* FrameHistoryDatabase+MCP.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "FrameHistoryDatabase+MCP.swift"; sourceTree = "<group>"; };
 		F25FB10B9861BFEE190684C8 /* ColumnDefinition.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColumnDefinition.swift; sourceTree = "<group>"; };
 		F51EC131A3171F9475C7979F /* QuickStackEngineV2.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickStackEngineV2.swift; sourceTree = "<group>"; };
@@ -618,6 +620,7 @@
 				E46927C78C5F676909307325 /* ColumnDefinitionTests.swift */,
 				B46C0B1EE92EE58C5BBA5EEE /* CommunityDetectionTests.swift */,
 				7BACB7DE18B4DBB28240BB28 /* CompareOverlayGeometryTests.swift */,
+				F10D293F10218A2F097D31A7 /* ComparePairTests.swift */,
 				99C3501C9E6613591808E10C /* ComputeDispatchTests.swift */,
 				E2264DF9C1BBEE95302DA02E /* ConvergenceDetectorTests.swift */,
 				1A418D2B8B47E7D7859BCC0E /* CurationServiceTests.swift */,
@@ -1230,6 +1233,7 @@
 				5FAD6705D12685E27FBBE43A /* ColumnDefinitionTests.swift in Sources */,
 				F86A4F77FBA8E35B9205024B /* CommunityDetectionTests.swift in Sources */,
 				AF89874D47966905A94C2210 /* CompareOverlayGeometryTests.swift in Sources */,
+				2334A898C7BB3E7F101579B3 /* ComparePairTests.swift in Sources */,
 				1F1358B7FFF204CED567F3D7 /* ComputeDispatchTests.swift in Sources */,
 				142FCBA2B931A2772A0E206E /* ConvergenceDetectorTests.swift in Sources */,
 				2CF2D0DA29197AECBEE2FA9D /* CurationServiceTests.swift in Sources */,
@@ -1533,7 +1537,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookExtension/QuickLookExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 130;
+				CURRENT_PROJECT_VERSION = 131;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1545,7 +1549,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.13.3;
+				MARKETING_VERSION = 6.14.0;
 				OTHER_LDFLAGS = (
 					"-lz",
 				);
@@ -1564,7 +1568,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookPreview/QuickLookPreview.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 130;
+				CURRENT_PROJECT_VERSION = 131;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1576,7 +1580,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.13.3;
+				MARKETING_VERSION = 6.14.0;
 				OTHER_LDFLAGS = (
 					"-lz",
 				);
@@ -1595,7 +1599,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookExtension/QuickLookExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 130;
+				CURRENT_PROJECT_VERSION = 131;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1607,7 +1611,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.13.3;
+				MARKETING_VERSION = 6.14.0;
 				OTHER_LDFLAGS = (
 					"-lz",
 				);
@@ -1644,7 +1648,7 @@
 				CODE_SIGN_ENTITLEMENTS = AstroTriage/AstroTriage.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 130;
+				CURRENT_PROJECT_VERSION = 131;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1654,7 +1658,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 6.13.3;
+				MARKETING_VERSION = 6.14.0;
 				METAL_COMPILER_FLAGS = "";
 				OTHER_LDFLAGS = (
 					"-lz",
@@ -1777,7 +1781,7 @@
 				CODE_SIGN_ENTITLEMENTS = AstroTriage/AstroTriage.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 130;
+				CURRENT_PROJECT_VERSION = 131;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1787,7 +1791,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 6.13.3;
+				MARKETING_VERSION = 6.14.0;
 				METAL_COMPILER_FLAGS = "";
 				OTHER_LDFLAGS = (
 					"-lz",
@@ -1921,7 +1925,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickLookPreview/QuickLookPreview.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 130;
+				CURRENT_PROJECT_VERSION = 131;
 				DEVELOPMENT_TEAM = FDSVBU33S8;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -1933,7 +1937,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 6.13.3;
+				MARKETING_VERSION = 6.14.0;
 				OTHER_LDFLAGS = (
 					"-lz",
 				);
